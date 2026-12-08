@@ -1,18 +1,21 @@
-<!doctype html>
-<html <?php language_attributes(); ?>>
-<head>
-    <meta charset="<?php bloginfo( 'charset' ); ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?php wp_head(); ?>
-</head>
-<body <?php body_class(); ?>>
-    <?php wp_body_open(); ?>
+<?php get_header(); ?>
 
-    <main>
-        <h1>Arena Training</h1>
-        <p>Tema WordPress berhasil diaktifkan.</p>
-    </main>
+<main>
+    <?php if ( have_posts() ) : ?>
+        <?php while ( have_posts() ) : ?>
+            <?php the_post(); ?>
 
-    <?php wp_footer(); ?>
-</body>
-</html>
+            <article>
+                <h2>
+                    <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+                </h2>
+                <?php the_excerpt(); ?>
+            </article>
+        <?php endwhile; ?>
+    <?php else : ?>
+        <h1>Halaman tidak ditemukan</h1>
+        <p><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Kembali ke katalog</a></p>
+    <?php endif; ?>
+</main>
+
+<?php get_footer(); ?>
