@@ -6,6 +6,8 @@ Template Name: Pendaftaran Pelatihan
 get_header();
 
 $judul_pelatihan = '';
+$berhasil = isset( $_GET['pendaftaran_berhasil'] )
+    && '1' === $_GET['pendaftaran_berhasil'];
 
 if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
     $id_pelatihan = absint( wp_unslash( $_GET['training_id'] ) );
@@ -19,114 +21,133 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
 
 <main class="training-catalog">
     <h1>Pendaftaran Pelatihan</h1>
-    <p id="registration-progress" aria-live="polite">Langkah 1 dari 3</p>
 
-    <form id="registration-form">
-        <fieldset data-step>
-            <legend>Informasi Pelatihan</legend>
+    <?php if ( $berhasil ) : ?>
+        <p role="status">Pendaftaran berhasil disimpan.</p>
+        <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Kembali ke katalog</a>
+    <?php else : ?>
+        <p id="registration-progress" aria-live="polite">Langkah 1 dari 3</p>
 
-            <p>
-                <label for="training-title">Judul Pelatihan</label><br>
-                <input type="text" id="training-title" name="training_title"
-                    value="<?php echo esc_attr( $judul_pelatihan ); ?>" required>
-            </p>
+        <form id="registration-form" method="post"
+            action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+            <input type="hidden" name="action" value="arena_training_register">
+            <?php wp_nonce_field( 'arena_training_register', 'registration_nonce', false ); ?>
 
-            <p>
-                <label for="participant-count">Jumlah Peserta</label><br>
-                <input type="number" id="participant-count" name="participant_count"
-                    min="1" step="1" required>
-            </p>
+            <fieldset data-step>
+                <legend>Informasi Pelatihan</legend>
 
-            <p>
-                <label for="company-name">Nama Perusahaan</label><br>
-                <input type="text" id="company-name" name="company_name" required>
-            </p>
+                <p>
+                    <label for="training-title">Judul Pelatihan</label><br>
+                    <input type="text" id="training-title" name="training_title"
+                        value="<?php echo esc_attr( $judul_pelatihan ); ?>" required>
+                </p>
 
-            <button type="button" data-next>Selanjutnya</button>
-        </fieldset>
+                <p>
+                    <label for="participant-count">Jumlah Peserta</label><br>
+                    <input type="number" id="participant-count" name="participant_count"
+                        min="1" step="1" required>
+                </p>
 
-        <fieldset data-step hidden>
-            <legend>Kontak PIC</legend>
+                <p>
+                    <label for="company-name">Nama Perusahaan</label><br>
+                    <input type="text" id="company-name" name="company_name"
+                        autocomplete="organization" required>
+                </p>
 
-            <p>
-                <label for="contact-name">Nama PIC</label><br>
-                <input type="text" id="contact-name" name="contact_name"
-                    autocomplete="name" required>
-            </p>
+                <button type="button" data-next>Selanjutnya</button>
+            </fieldset>
 
-            <p>
-                <label for="contact-email">Email PIC</label><br>
-                <input type="email" id="contact-email" name="contact_email"
-                    autocomplete="email" required>
-            </p>
+            <fieldset data-step hidden>
+                <legend>Kontak PIC</legend>
 
-            <button type="button" data-back>Kembali</button>
-            <button type="button" data-next>Selanjutnya</button>
-        </fieldset>
+                <p>
+                    <label for="contact-name">Nama PIC</label><br>
+                    <input type="text" id="contact-name" name="contact_name"
+                        autocomplete="name" required>
+                </p>
 
-        <fieldset data-step hidden>
-            <legend>Tinjau Data</legend>
-            <dl id="registration-review" tabindex="-1"></dl>
+                <p>
+                    <label for="contact-email">Email PIC</label><br>
+                    <input type="email" id="contact-email" name="contact_email"
+                        autocomplete="email" required>
+                </p>
 
-            <button type="button" data-back>Kembali</button>
-        </fieldset>
-    </form>
+                <button type="button" data-back>Kembali</button>
+                <button type="button" data-next>Selanjutnya</button>
+            </fieldset>
+
+            <fieldset data-step hidden>
+                <legend>Tinjau Data</legend>
+                <dl id="registration-review" tabindex="-1"></dl>
+
+                <button type="button" data-back>Kembali</button>
+                <button type="submit">Kirim Pendaftaran</button>
+            </fieldset>
+        </form>
+    <?php endif; ?>
 </main>
 
-<script>
-(() => {
-    const form = document.querySelector('#registration-form');
-    const steps = [...form.querySelectorAll('[data-step]')];
-    const progress = document.querySelector('#registration-progress');
-    const review = document.querySelector('#registration-review');
-    let currentStep = 0;
+<?php if ( ! $berhasil ) : ?>
+    <script>
+    (() => {
+        const form = document.querySelector('#registration-form');
+        const steps = [...form.querySelectorAll('[data-step]')];
+        const progress = document.querySelector('#registration-progress');
+        const review = document.querySelector('#registration-review');
+        const lastStep = steps.length - 1;
+        let currentStep = 0;
 
-    function showStep(index) {
-        currentStep = index;
-        steps.forEach((step, position) => {
-            step.hidden = position !== index;
-        });
-        progress.textContent = `Langkah ${index + 1} dari ${steps.length}`;
-        steps[index].querySelector('input, dl')?.focus();
-    }
+        function showStep(index) {
+            currentStep = index;
 
-    function renderReview() {
-        review.replaceChildren();
+            steps.forEach((step, position) => {
+                step.hidden = position !== index;
+            });
 
-        form.querySelectorAll('input').forEach((input) => {
-            const label = document.createElement('dt');
-            const value = document.createElement('dd');
+            progress.textContent = `Langkah ${index + 1} dari ${steps.length}`;
+            steps[index].querySelector('input, dl')?.focus();
+        }
 
-            label.textContent = input.labels[0].textContent;
-            value.textContent = input.value.trim();
-            review.append(label, value);
-        });
-    }
+        function renderReview() {
+            review.replaceChildren();
 
-    form.querySelectorAll('[data-next]').forEach((button) => {
-        button.addEventListener('click', () => {
-            for (const input of steps[currentStep].querySelectorAll('input')) {
-                if (!input.reportValidity()) {
-                    return;
+            form.querySelectorAll('fieldset input').forEach((input) => {
+                const label = document.createElement('dt');
+                const value = document.createElement('dd');
+
+                label.textContent = input.labels[0].textContent;
+                value.textContent = input.value.trim();
+                review.append(label, value);
+            });
+        }
+
+        form.querySelectorAll('[data-next]').forEach((button) => {
+            button.addEventListener('click', () => {
+                for (const input of steps[currentStep].querySelectorAll('input')) {
+                    if (!input.reportValidity()) {
+                        return;
+                    }
                 }
-            }
 
-            if (currentStep === steps.length - 2) {
-                renderReview();
-            }
+                if (currentStep + 1 === lastStep) {
+                    renderReview();
+                }
 
-            showStep(currentStep + 1);
+                showStep(currentStep + 1);
+            });
         });
-    });
 
-    form.querySelectorAll('[data-back]').forEach((button) => {
-        button.addEventListener('click', () => showStep(currentStep - 1));
-    });
+        form.querySelectorAll('[data-back]').forEach((button) => {
+            button.addEventListener('click', () => showStep(currentStep - 1));
+        });
 
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-    });
-})();
-</script>
+        form.addEventListener('submit', (event) => {
+            if (currentStep !== lastStep) {
+                event.preventDefault();
+            }
+        });
+    })();
+    </script>
+<?php endif; ?>
 
 <?php get_footer(); ?>
