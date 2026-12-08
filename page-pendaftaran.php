@@ -19,8 +19,14 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
 }
 ?>
 
-<main class="training-catalog">
-    <h1>Pendaftaran Pelatihan</h1>
+<main class="training-catalog registration-layout">
+    <div class="registration-panel">
+        <h1>Pendaftaran Pelatihan</h1>
+        <p>Lengkapi data secara bertahap.</p>
+    </div>
+
+    <div class="registration-content">
+        <h2>Daftarkan kebutuhan pelatihan Anda</h2>
 
     <?php if ( $berhasil ) : ?>
         <p role="status">Pendaftaran berhasil disimpan.</p>
@@ -85,6 +91,7 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
             </fieldset>
         </form>
     <?php endif; ?>
+    </div>
 </main>
 
 <?php if ( ! $berhasil ) : ?>
