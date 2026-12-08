@@ -1,7 +1,42 @@
 <?php get_header(); ?>
 
+<section class="catalog-hero" aria-labelledby="catalog-hero-title">
+    <div class="catalog-hero__inner">
+        <p>Program Pelatihan</p>
+        <h1 id="catalog-hero-title">
+            Kembangkan Kompetensi, Siapkan Diri untuk Tantangan Profesional
+        </h1>
+    </div>
+</section>
+
 <main class="training-catalog">
-    <h1>Katalog Pelatihan</h1>
+
+    <?php   
+$kata_kunci = '';
+
+if ( isset( $_GET['cari_pelatihan'] ) && is_string( $_GET['cari_pelatihan'] ) ) {
+    $kata_kunci = sanitize_text_field( wp_unslash( $_GET['cari_pelatihan'] ) );
+}
+?>
+
+<form class="catalog-search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+    <label for="cari-pelatihan">Cari pelatihan</label>
+
+    <div class="catalog-search__controls">
+        <input
+            type="search"
+            id="cari-pelatihan"
+            name="cari_pelatihan"
+            placeholder="Contoh: ketinggian"
+            value="<?php echo esc_attr( $kata_kunci ); ?>"
+        >
+        <button type="submit">Cari</button>
+
+        <?php if ( '' !== $kata_kunci ) : ?>
+            <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Reset</a>
+        <?php endif; ?>
+    </div>
+</form>
 
     <?php
     $jenis_pelatihan = [
@@ -14,6 +49,7 @@
             'post_type'      => 'pelatihan',
             'post_status'    => 'publish',
             'posts_per_page' => 12,
+            's' => $kata_kunci,
             'tax_query'      => [
                 [
                     'taxonomy' => 'jenis_pelatihan',
