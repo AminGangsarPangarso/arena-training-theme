@@ -7,3 +7,9 @@
 </head>
 <body <?php body_class(); ?>>
     <?php wp_body_open(); ?>
+
+    <header class="site-header">
+    <a href="<?php echo esc_url( home_url( '/' ) ); ?>">
+        Fresh Consultant
+    </a>
+</header>
