@@ -179,3 +179,70 @@ Text Domain: arena-training
         grid-template-columns: 1fr;
     }
 }   
+
+
+.registration-progress-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.registration-progress-bar span {
+    height: 4px;
+    border-radius: 4px;
+    background: #dce3ec;
+}
+
+.registration-progress-bar span:first-child,
+.registration-progress-bar[data-current="2"] span:nth-child(2),
+.registration-progress-bar[data-current="3"] span {
+    background: #16834d;
+}
+
+#registration-progress {
+    margin: 8px 0 20px;
+    color: #475569;
+    font-size: 0.875rem;
+}
+
+#registration-form fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+#registration-form legend {
+    font-weight: 700;
+    color: #174582;
+}
+
+#registration-form label {
+    font-weight: 600;
+}
+
+#registration-form input:not([type="hidden"]) {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    font: inherit;
+}
+
+#registration-form button {
+    padding: 10px 18px;
+    border: 1px solid #174582;
+    border-radius: 20px;
+    background: #174582;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+#registration-form button[data-back] {
+    background: #fff;
+    color: #174582;
+}

@@ -32,6 +32,12 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
         <p role="status">Pendaftaran berhasil disimpan.</p>
         <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Kembali ke katalog</a>
     <?php else : ?>
+
+        <div class="registration-progress-bar" data-current="1" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
         <p id="registration-progress" aria-live="polite">Langkah 1 dari 3</p>
 
         <form id="registration-form" method="post"
@@ -112,6 +118,7 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
             });
 
             progress.textContent = `Langkah ${index + 1} dari ${steps.length}`;
+            form.parentElement.querySelector('.registration-progress-bar').dataset.current = index + 1;
             steps[index].querySelector('input, dl')?.focus();
         }
 
