@@ -34,4 +34,9 @@ function arena_training_setup() {
     add_theme_support( 'post-thumbnails' );
 }
 
+function arena_training_enqueue_styles() {
+    wp_enqueue_style( 'arena-training', get_stylesheet_uri() );
+}
+
+add_action( 'wp_enqueue_scripts', 'arena_training_enqueue_styles' );
 add_action( 'after_setup_theme', 'arena_training_setup' );
