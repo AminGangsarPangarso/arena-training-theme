@@ -1,0 +1,42 @@
+{
+    "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+    "meta": {
+        "title": "Arena Training Theme — Demo",
+        "description": "Tema WordPress katalog pelatihan dengan data demo dan halaman pendaftaran.",
+        "author": "AminGangsarPangarso"
+    },
+    "landingPage": "/",
+    "preferredVersions": {
+        "php": "8.2",
+        "wp": "latest"
+    },
+    "features": {
+        "networking": true
+    },
+    "login": true,
+    "steps": [
+        {
+            "step": "installTheme",
+            "themeData": {
+                "resource": "git:directory",
+                "url": "https://github.com/AminGangsarPangarso/arena-training-theme",
+                "ref": "main",
+                "refType": "branch"
+            },
+            "options": {
+                "activate": true
+            }
+        },
+        {
+            "step": "importWxr",
+            "file": {
+                "resource": "url",
+                "url": "https://raw.githubusercontent.com/AminGangsarPangarso/arena-training-theme/main/demo/pelatihan-demo.xml"
+            }
+        },
+        {
+            "step": "runPHP",
+            "code": "<?php require_once '/wordpress/wp-load.php'; if ( ! get_page_by_path( 'pendaftaran' ) ) { $id = wp_insert_post( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Pendaftaran', 'post_name' => 'pendaftaran' ] ); update_post_meta( $id, '_wp_page_template', 'page-pendaftaran.php' ); } update_option( 'show_on_front', 'posts' ); update_option( 'blogname', 'Arena Training' ); flush_rewrite_rules();"
+        }
+    ]
+}
