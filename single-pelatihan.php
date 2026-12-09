@@ -103,7 +103,7 @@
 
             <?php if ( $registration_url ) : ?>
                 <aside class="training-detail__registration" id="daftar-pelatihan" aria-label="Pendaftaran Pelatihan">
-                    <form method="post" action="<?php echo esc_url( $registration_url ); ?>">
+                    <form method="post" action="<?php echo esc_url( $registration_url ); ?>" data-validate novalidate>
                         <label>Nama Lengkap <span class="required-mark" aria-hidden="true">*</span>
                             <input name="contact_name" autocomplete="name" placeholder="Masukkan nama lengkap Anda" required>
                         </label>

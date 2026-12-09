@@ -434,6 +434,26 @@ html { scroll-behavior: smooth; }
 @keyframes fade-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @keyframes step-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
+/* Validasi form */
+.field-error { display: block; margin-top: .35rem; color: #b91c1c; font-size: .85rem; font-weight: 500; }
+.field-error:empty { display: none; }
+.field-error:not(:empty) { animation: fade-down .2s ease; }
+:is(.training-detail__registration, #registration-form) .is-invalid,
+:is(.training-detail__registration, #registration-form) .is-invalid:focus { border-color: #dc2626; box-shadow: 0 0 0 3px #dc262622; }
+
+/* Tombol kirim saat proses (status "Mengirim…") */
+.training-button.is-loading { cursor: progress; opacity: .85; transform: none; box-shadow: none; }
+.training-button.is-loading::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* Hormati pengguna yang mematikan animasi di sistem operasinya */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

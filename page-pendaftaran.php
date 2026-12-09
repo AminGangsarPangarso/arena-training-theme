@@ -32,7 +32,7 @@ $berhasil = isset( $_GET['pendaftaran_berhasil'] )
     && '1' === $_GET['pendaftaran_berhasil'];
 
 $pesan_gagal = [
-    'validasi'    => 'Data belum lengkap. Pastikan semua kolom bertanda * terisi, email valid, dan jumlah peserta minimal 1.',
+    'validasi'    => 'Data belum lengkap. Pastikan semua kolom bertanda * terisi, email dan No. HP valid, serta jumlah peserta minimal 1.',
     'kedaluwarsa' => 'Sesi form sudah kedaluwarsa. Silakan isi dan kirim ulang pendaftaran.',
     'simpan'      => 'Pendaftaran gagal disimpan karena gangguan server. Silakan coba lagi.',
 ];
@@ -148,7 +148,7 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
                 <p>
                     <label for="contact-phone">No. HP <span class="required-mark" aria-hidden="true">*</span></label><br>
                     <input type="tel" id="contact-phone" name="contact_phone"
-                        autocomplete="tel" value="<?php echo esc_attr( $detail_fields['contact_phone'] ); ?>" required>
+                        autocomplete="tel" inputmode="tel" value="<?php echo esc_attr( $detail_fields['contact_phone'] ); ?>" placeholder="Contoh: 081234567890" required>
                 </p>
                 <p class="registration-wide">
                     <label for="registration-message">Pesan <span class="optional-mark">(opsional)</span></label><br>
@@ -177,14 +177,27 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
 
 <?php if ( ! $berhasil ) : ?>
     <script>
-    (() => {
+    // Dijalankan setelah DOM siap agar assets/js/form-validation.js (window.ArenaForm) sudah dimuat.
+    document.addEventListener('DOMContentLoaded', () => {
         const form = document.querySelector('#registration-form');
         const steps = [...form.querySelectorAll('[data-step]')];
         const progress = document.querySelector('#registration-progress');
         const stage = document.querySelector('#registration-stage');
         const review = document.querySelector('#registration-review');
         const lastStep = steps.length - 1;
+        const validator = window.ArenaForm;
         let currentStep = 0;
+
+        validator?.bind(form);
+
+        // Fallback ke validasi bawaan browser jika form-validation.js tidak termuat.
+        function stepIsValid(step) {
+            if (validator) {
+                return validator.validateFields(step);
+            }
+
+            return [...step.querySelectorAll('input, textarea')].every((input) => input.reportValidity());
+        }
 
         function showStep(index) {
             currentStep = index;
@@ -217,10 +230,8 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
 
         form.querySelectorAll('[data-next]').forEach((button) => {
             button.addEventListener('click', () => {
-                for (const input of steps[currentStep].querySelectorAll('input')) {
-                    if (!input.reportValidity()) {
-                        return;
-                    }
+                if (!stepIsValid(steps[currentStep])) {
+                    return;
                 }
 
                 if (currentStep + 1 === lastStep) {
@@ -238,9 +249,22 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
         form.addEventListener('submit', (event) => {
             if (currentStep !== lastStep) {
                 event.preventDefault();
+                return;
             }
+
+            // Periksa ulang semua langkah sebelum mengirim. Jika ada yang salah, buka langkah tersebut.
+            const invalidStep = steps.findIndex((step, index) => index < lastStep && !stepIsValid(step));
+
+            if (invalidStep !== -1) {
+                event.preventDefault();
+                showStep(invalidStep);
+                stepIsValid(steps[invalidStep]);
+                return;
+            }
+
+            validator?.setLoading(form);
         });
-    })();
+    });
     </script>
 <?php endif; ?>
 

@@ -36,13 +36,26 @@ function arena_training_setup() {
 
 function arena_training_enqueue_styles() {
     wp_enqueue_style( 'arena-training', get_stylesheet_uri(), [], filemtime( get_stylesheet_directory() . '/style.css' ) );
-    wp_enqueue_script(
-        'arena-training-animations',
-        get_theme_file_uri( 'assets/js/animations.js' ),
-        [],
-        filemtime( get_theme_file_path( 'assets/js/animations.js' ) ),
-        [ 'in_footer' => true, 'strategy' => 'defer' ]
-    );
+
+    arena_training_enqueue_script( 'arena-training-animations', 'assets/js/animations.js' );
+
+    // Validasi form hanya dimuat di halaman yang memiliki form pendaftaran.
+    if ( is_singular( 'pelatihan' ) || is_page_template( 'page-pendaftaran.php' ) ) {
+        arena_training_enqueue_script( 'arena-training-form-validation', 'assets/js/form-validation.js' );
+    }
+}
+
+function arena_training_enqueue_script( $handle, $path ) {
+    $file = get_theme_file_path( $path );
+
+    if ( ! file_exists( $file ) ) {
+        return;
+    }
+
+    wp_enqueue_script( $handle, get_theme_file_uri( $path ), [], filemtime( $file ), [
+        'in_footer' => true,
+        'strategy'  => 'defer',
+    ] );
 }
 
 function arena_training_icon_markup( $name ) {
@@ -159,9 +172,13 @@ function arena_training_save_registration() {
         'options' => [ 'min_range' => 1 ],
     ] );
 
+    // No. HP Indonesia: 08..., 628..., atau +628..., spasi dan tanda "-" diabaikan.
+    $fields['contact_phone'] = preg_replace( '/[\s\-]/', '', $fields['contact_phone'] );
+    $no_hp_valid = (bool) preg_match( '/^(\+62|62|0)8\d{7,12}$/', $fields['contact_phone'] );
+
     if ( '' === $fields['training_title'] || '' === $fields['company_name']
         || '' === $fields['contact_name'] || ! is_email( $fields['contact_email'] )
-        || '' === $fields['contact_phone']
+        || ! $no_hp_valid
         || false === $jumlah_peserta ) {
         arena_training_registration_fail( $url, 'validasi', $fields );
     }
