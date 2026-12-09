@@ -183,3 +183,18 @@ Semua kode dari AI saya baca, sesuaikan, lalu uji langsung di WordPress lokal se
 - Menguji alur pendaftaran sebagai pengunjung tanpa login dari jendela Incognito sampai data masuk ke menu **Pendaftaran** di WP Admin.
 - Menguji pencarian, filter, reset, dan pagination dengan data demo.
 - Memeriksa tampilan katalog, detail, dan form di lebar desktop dan HP, termasuk menu hamburger.
+
+## Hasil Pengujian
+
+Diuji di LocalWP (WordPress 7.2, PHP 8.2, nginx) pada 9 Desember 2026, sebagai pengunjung tanpa login.
+
+| Area | Skenario | Hasil |
+| --- | --- | --- |
+| Katalog | Pencarian, filter (jenis, metode, lokasi, kategori), urutan A–Z, reset, pagination halaman 2, hasil kosong | ✅ |
+| Detail | Enam tab, tabel jadwal, rekomendasi, URL tidak ditemukan (404) | ✅ |
+| Form 3 langkah | Kolom kosong, jumlah peserta 0, navigasi Selanjutnya/Kembali, Tinjau Data, status "Mengirim…" | ✅ |
+| Validasi server | Data valid tersimpan; No. HP, email, dan jumlah peserta tidak valid ditolak dengan isian tetap terisi | ✅ |
+| Keamanan | Nonce salah ditolak; kiriman honeypot tidak disimpan | ✅ |
+| Notifikasi | Email pendaftaran baru diterima di Mailpit | ✅ |
+| Responsif | Lebar 360, 390, 768, dan 1024 px tanpa gulir horizontal; menu hamburger dan tab geser di HP | ✅ |
+| PHP | Tidak ada warning atau error di semua halaman yang diuji | ✅ |
