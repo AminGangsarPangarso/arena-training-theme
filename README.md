@@ -2,6 +2,12 @@
 
 Tema WordPress responsif untuk tes Fullstack Website Developer PT Arena Wisata Mandiri. Tema ini mencakup katalog pelatihan, halaman detail, dan form pendaftaran tiga langkah berdasarkan mockup yang diberikan.
 
+## Live Demo
+
+[![Coba di WordPress Playground](https://img.shields.io/badge/Live%20Demo-WordPress%20Playground-3858e9?logo=wordpress)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/AminGangsarPangarso/arena-training-theme/main/blueprint.json)
+
+Demo berjalan langsung di browser memakai WordPress Playground. Tema, 22 data pelatihan, dan halaman Pendaftaran disiapkan otomatis (memuat sekitar 20–30 detik). Catatan: email notifikasi tidak terkirim di Playground, dan data kembali ke awal setiap kali link dibuka ulang.
+
 ## Tampilan
 
 ### Desktop
