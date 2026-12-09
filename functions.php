@@ -11,7 +11,7 @@ function arena_training_register_content() {
         'public'       => true,
         'show_in_rest' => true,
         'menu_icon'    => 'dashicons-welcome-learn-more',
-        'supports'     => [ 'title', 'editor', 'thumbnail', 'excerpt' ],
+        'supports'     => [ 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields' ],
         'has_archive'  => true,
         'rewrite'      => [ 'slug' => 'pelatihan' ],
     ] );
@@ -35,7 +35,46 @@ function arena_training_setup() {
 }
 
 function arena_training_enqueue_styles() {
-    wp_enqueue_style( 'arena-training', get_stylesheet_uri() );
+    wp_enqueue_style( 'arena-training', get_stylesheet_uri(), [], filemtime( get_stylesheet_directory() . '/style.css' ) );
+}
+
+function arena_training_icon_markup( $name ) {
+    return '<span class="training-icon" aria-hidden="true">'
+        . file_get_contents( get_theme_file_path( 'assets/icons/' . $name . '.svg' ) )
+        . '</span>';
+}
+
+function arena_training_icon( $name ) {
+    echo arena_training_icon_markup( $name );
+}
+
+function arena_training_page_link( $slug, $label, $fallback = '' ) {
+    $page = get_page_by_path( $slug );
+    $url = $page && 'publish' === $page->post_status ? get_permalink( $page ) : $fallback;
+
+    if ( $url ) {
+        printf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $label ) );
+    }
+}
+
+function arena_training_query_text( $key ) {
+    return isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] )
+        ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) )
+        : '';
+}
+
+function arena_training_filter_options( $key ) {
+    global $wpdb;
+
+    return $wpdb->get_col( $wpdb->prepare(
+        "SELECT DISTINCT meta.meta_value
+        FROM {$wpdb->postmeta} AS meta
+        INNER JOIN {$wpdb->posts} AS post ON post.ID = meta.post_id
+        WHERE post.post_type = 'pelatihan' AND post.post_status = 'publish'
+            AND meta.meta_key = %s AND meta.meta_value <> ''
+        ORDER BY meta.meta_value",
+        $key
+    ) );
 }
 
 add_action( 'wp_enqueue_scripts', 'arena_training_enqueue_styles' );
@@ -76,11 +115,14 @@ function arena_training_save_registration() {
         'company_name'      => '',
         'contact_name'      => '',
         'contact_email'     => '',
+        'contact_phone'     => '',
+        'message'           => '',
     ];
 
     foreach ( $fields as $name => $value ) {
         if ( isset( $_POST[ $name ] ) && is_string( $_POST[ $name ] ) ) {
-            $fields[ $name ] = sanitize_text_field( wp_unslash( $_POST[ $name ] ) );
+            $input = wp_unslash( $_POST[ $name ] );
+            $fields[ $name ] = 'message' === $name ? sanitize_textarea_field( $input ) : sanitize_text_field( $input );
         }
     }
 
@@ -103,13 +145,15 @@ function arena_training_save_registration() {
         wp_die( 'Halaman pendaftaran belum tersedia.', '', [ 'response' => 503 ] );
     }
 
-    $ringkasan = implode( "\n", [
+    $ringkasan = implode( "\n", array_filter( [
         'Judul Pelatihan: ' . $fields['training_title'],
         'Jumlah Peserta: ' . $jumlah_peserta,
         'Nama Perusahaan: ' . $fields['company_name'],
         'Nama PIC: ' . $fields['contact_name'],
         'Email PIC: ' . $fields['contact_email'],
-    ] );
+        '' !== $fields['contact_phone'] ? 'No. HP: ' . $fields['contact_phone'] : '',
+        '' !== $fields['message'] ? 'Pesan: ' . $fields['message'] : '',
+    ] ) );
 
     $pendaftaran_id = wp_insert_post( wp_slash( [
         'post_type'    => 'pendaftaran',
