@@ -37,6 +37,7 @@ function arena_training_setup() {
 function arena_training_enqueue_styles() {
     wp_enqueue_style( 'arena-training', get_stylesheet_uri(), [], filemtime( get_stylesheet_directory() . '/style.css' ) );
 
+    arena_training_enqueue_script( 'arena-training-navigation', 'assets/js/navigation.js' );
     arena_training_enqueue_script( 'arena-training-animations', 'assets/js/animations.js' );
 
     // Validasi form hanya dimuat di halaman yang memiliki form pendaftaran.
