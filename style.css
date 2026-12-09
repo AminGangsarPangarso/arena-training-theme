@@ -273,6 +273,10 @@ button, input, select, textarea { font: inherit; }
 }
 :is(.training-detail__registration, #registration-form) textarea { border-radius: 18px; resize: vertical; }
 .required-mark { color: #bc2525; }
+.registration-notice { margin-bottom: 1.5rem; padding: .9rem 1.1rem; border: 1px solid; border-left-width: 5px; border-radius: 10px; font-weight: 600; }
+.registration-notice--success { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+.registration-notice--error { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+.optional-mark { color: var(--muted); font-weight: 400; font-size: .875em; }
 .training-detail__module, .training-detail__list { border-radius: 12px; background: var(--pale); overflow: hidden; color: var(--ink); }
 .training-detail__module summary { justify-content: space-between; padding: 1rem; background: #eef3f8; font-weight: 700; }
 .training-detail__module[open] summary .training-icon { transform: rotate(180deg); }

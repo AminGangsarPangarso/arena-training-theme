@@ -97,16 +97,38 @@ function arena_training_register_registrations() {
 add_action( 'init', 'arena_training_register_registrations' );
 
 
+/**
+ * Kembalikan pengunjung ke halaman pendaftaran dengan kode error.
+ * Isian disimpan sementara (10 menit) di transient agar form terisi kembali
+ * tanpa menaruh data pribadi di URL.
+ */
+function arena_training_registration_fail( $url, $code, $fields = [] ) {
+    $args = [ 'pendaftaran_gagal' => $code ];
+
+    if ( $fields ) {
+        $token = wp_generate_password( 20, false );
+        set_transient( 'arena_training_draft_' . $token, $fields, 10 * MINUTE_IN_SECONDS );
+        $args['draft'] = $token;
+    }
+
+    wp_safe_redirect( add_query_arg( $args, $url ), 303 );
+    exit;
+}
+
 function arena_training_save_registration() {
+    $halaman = get_page_by_path( 'pendaftaran' );
+
+    if ( ! $halaman || 'publish' !== $halaman->post_status ) {
+        wp_die( 'Halaman pendaftaran belum tersedia.', '', [ 'response' => 503 ] );
+    }
+
+    $url   = get_permalink( $halaman );
     $nonce = isset( $_POST['registration_nonce'] ) && is_string( $_POST['registration_nonce'] )
         ? wp_unslash( $_POST['registration_nonce'] )
         : '';
 
     if ( ! wp_verify_nonce( $nonce, 'arena_training_register' ) ) {
-        wp_die( 'Form sudah kedaluwarsa. Buka ulang halaman pendaftaran dan coba lagi.', '', [
-            'response'  => 403,
-            'back_link' => true,
-        ] );
+        arena_training_registration_fail( $url, 'kedaluwarsa' );
     }
 
     $fields = [
@@ -132,17 +154,9 @@ function arena_training_save_registration() {
 
     if ( '' === $fields['training_title'] || '' === $fields['company_name']
         || '' === $fields['contact_name'] || ! is_email( $fields['contact_email'] )
+        || '' === $fields['contact_phone']
         || false === $jumlah_peserta ) {
-        wp_die( 'Periksa kembali data pendaftaran. Semua kolom wajib diisi, email harus valid, dan jumlah peserta minimal 1.', '', [
-            'response'  => 400,
-            'back_link' => true,
-        ] );
-    }
-
-    $halaman = get_page_by_path( 'pendaftaran' );
-
-    if ( ! $halaman || 'publish' !== $halaman->post_status ) {
-        wp_die( 'Halaman pendaftaran belum tersedia.', '', [ 'response' => 503 ] );
+        arena_training_registration_fail( $url, 'validasi', $fields );
     }
 
     $ringkasan = implode( "\n", array_filter( [
@@ -151,7 +165,7 @@ function arena_training_save_registration() {
         'Nama Perusahaan: ' . $fields['company_name'],
         'Nama PIC: ' . $fields['contact_name'],
         'Email PIC: ' . $fields['contact_email'],
-        '' !== $fields['contact_phone'] ? 'No. HP: ' . $fields['contact_phone'] : '',
+        'No. HP: ' . $fields['contact_phone'],
         '' !== $fields['message'] ? 'Pesan: ' . $fields['message'] : '',
     ] ) );
 
@@ -163,15 +177,100 @@ function arena_training_save_registration() {
     ] ), true );
 
     if ( is_wp_error( $pendaftaran_id ) || ! $pendaftaran_id ) {
-        wp_die( 'Pendaftaran gagal disimpan. Silakan coba lagi.', '', [
-            'response'  => 500,
-            'back_link' => true,
-        ] );
+        arena_training_registration_fail( $url, 'simpan', $fields );
     }
 
-    wp_safe_redirect( add_query_arg( 'pendaftaran_berhasil', '1', get_permalink( $halaman ) ), 303 );
+    wp_safe_redirect( add_query_arg( 'pendaftaran_berhasil', '1', $url ), 303 );
     exit;
 }
 
 add_action( 'admin_post_arena_training_register', 'arena_training_save_registration' );
 add_action( 'admin_post_nopriv_arena_training_register', 'arena_training_save_registration' );
+
+/**
+ * Kolom detail pelatihan yang dibaca oleh training-card.php dan single-pelatihan.php.
+ * Format: key => [ label, tipe, placeholder ]. Tipe "list" diisi satu item per baris.
+ */
+function arena_training_meta_fields() {
+    return [
+        'kategori'        => [ 'Kategori', 'text', 'Contoh: K3 Umum' ],
+        'metode'          => [ 'Metode', 'text', 'Offline, Online, atau Hybrid' ],
+        'lokasi'          => [ 'Kota', 'text', 'Contoh: Jakarta' ],
+        'tempat'          => [ 'Tempat', 'text', 'Contoh: Hotel Grand Cempaka, Jakarta Pusat' ],
+        'tanggal'         => [ 'Tanggal', 'text', 'Contoh: 12 – 14 Januari 2027' ],
+        'sertifikat'      => [ 'Keterangan Sertifikat', 'text', 'Contoh: Sertifikat Kemnaker RI' ],
+        'kurikulum'       => [ 'Modul yang Dipelajari', 'list', 'Satu modul per baris' ],
+        'persyaratan'     => [ 'Persyaratan Peserta', 'list', 'Satu persyaratan per baris' ],
+        'fasilitas'       => [ 'Fasilitas', 'list', 'Satu fasilitas per baris' ],
+        'training_method' => [ 'Training Method', 'list', 'Satu metode per baris' ],
+    ];
+}
+
+function arena_training_add_meta_box() {
+    add_meta_box( 'arena-training-detail', 'Detail Pelatihan', 'arena_training_render_meta_box', 'pelatihan', 'normal', 'high' );
+}
+
+add_action( 'add_meta_boxes_pelatihan', 'arena_training_add_meta_box' );
+
+function arena_training_render_meta_box( $post ) {
+    wp_nonce_field( 'arena_training_save_meta', 'arena_training_meta_nonce' );
+
+    echo '<p>Kolom daftar diisi satu item per baris. Kolom yang kosong tidak ditampilkan di halaman detail.</p>';
+
+    foreach ( arena_training_meta_fields() as $key => [ $label, $type, $placeholder ] ) {
+        $id    = 'arena-training-' . $key;
+        $value = get_post_meta( $post->ID, $key, true );
+
+        printf( '<p><label for="%s"><strong>%s</strong></label><br>', esc_attr( $id ), esc_html( $label ) );
+
+        if ( 'list' === $type ) {
+            printf(
+                '<textarea class="widefat" id="%s" name="arena_training_meta[%s]" rows="5" placeholder="%s">%s</textarea>',
+                esc_attr( $id ), esc_attr( $key ), esc_attr( $placeholder ), esc_textarea( $value )
+            );
+        } else {
+            printf(
+                '<input class="widefat" type="text" id="%s" name="arena_training_meta[%s]" value="%s" placeholder="%s">',
+                esc_attr( $id ), esc_attr( $key ), esc_attr( $value ), esc_attr( $placeholder )
+            );
+        }
+
+        echo '</p>';
+    }
+}
+
+function arena_training_save_meta( $post_id ) {
+    $nonce = isset( $_POST['arena_training_meta_nonce'] ) && is_string( $_POST['arena_training_meta_nonce'] )
+        ? wp_unslash( $_POST['arena_training_meta_nonce'] )
+        : '';
+
+    if ( ! wp_verify_nonce( $nonce, 'arena_training_save_meta' )
+        || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+        || ! current_user_can( 'edit_post', $post_id ) ) {
+        return;
+    }
+
+    $input = isset( $_POST['arena_training_meta'] ) && is_array( $_POST['arena_training_meta'] )
+        ? wp_unslash( $_POST['arena_training_meta'] )
+        : [];
+
+    foreach ( arena_training_meta_fields() as $key => [ $label, $type ] ) {
+        $raw   = isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? $input[ $key ] : '';
+        $value = 'list' === $type ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
+
+        if ( '' === trim( $value ) ) {
+            delete_post_meta( $post_id, $key );
+        } else {
+            update_post_meta( $post_id, $key, $value );
+        }
+    }
+}
+
+add_action( 'save_post_pelatihan', 'arena_training_save_meta' );
+
+// Sembunyikan key di atas dari panel Custom Fields bawaan agar tidak diedit dari dua tempat.
+function arena_training_protect_meta( $protected, $meta_key, $meta_type ) {
+    return 'post' === $meta_type && array_key_exists( $meta_key, arena_training_meta_fields() ) ? true : $protected;
+}
+
+add_filter( 'is_protected_meta', 'arena_training_protect_meta', 10, 3 );

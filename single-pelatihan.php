@@ -119,8 +119,11 @@
                         <label>Judul Pelatihan <span class="required-mark" aria-hidden="true">*</span>
                             <input name="training_title" value="<?php echo esc_attr( get_the_title() ); ?>" readonly required>
                         </label>
-                        <label>Pesan <span class="required-mark" aria-hidden="true">*</span>
-                            <textarea name="message" rows="2" placeholder="Tulis pesan Anda" required></textarea>
+                        <label>Jumlah Peserta <span class="required-mark" aria-hidden="true">*</span>
+                            <input name="participant_count" type="number" min="1" step="1" inputmode="numeric" value="1" required>
+                        </label>
+                        <label>Pesan <span class="optional-mark">(opsional)</span>
+                            <textarea name="message" rows="2" placeholder="Tulis pesan Anda"></textarea>
                         </label>
                         <button class="training-button" type="submit">Daftar Pelatihan Sekarang</button>
                     </form>

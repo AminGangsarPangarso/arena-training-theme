@@ -13,23 +13,58 @@ foreach ( [ 'company_name', 'contact_name', 'contact_email', 'contact_phone', 'm
     $detail_fields[ $field ] = 'message' === $field ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
 }
 
-if ( isset( $_GET['jumlah_peserta'] ) && is_string( $_GET['jumlah_peserta'] ) ) {
-    $jumlah_peserta = filter_var( wp_unslash( $_GET['jumlah_peserta'] ), FILTER_VALIDATE_INT, [
-        'options' => [ 'min_range' => 1 ],
-    ] );
+// Panel detail mengirim jumlah peserta lewat POST; parameter GET tetap didukung untuk tautan langsung.
+$jumlah_peserta_input = '';
+if ( isset( $_POST['participant_count'] ) && is_string( $_POST['participant_count'] ) ) {
+    $jumlah_peserta_input = wp_unslash( $_POST['participant_count'] );
+} elseif ( isset( $_GET['jumlah_peserta'] ) && is_string( $_GET['jumlah_peserta'] ) ) {
+    $jumlah_peserta_input = wp_unslash( $_GET['jumlah_peserta'] );
+}
 
-    if ( false !== $jumlah_peserta ) {
-        $jumlah_peserta_awal = $jumlah_peserta;
-    }
+$jumlah_peserta = filter_var( $jumlah_peserta_input, FILTER_VALIDATE_INT, [
+    'options' => [ 'min_range' => 1 ],
+] );
+
+if ( false !== $jumlah_peserta ) {
+    $jumlah_peserta_awal = $jumlah_peserta;
 }
 $berhasil = isset( $_GET['pendaftaran_berhasil'] )
     && '1' === $_GET['pendaftaran_berhasil'];
+
+$pesan_gagal = [
+    'validasi'    => 'Data belum lengkap. Pastikan semua kolom bertanda * terisi, email valid, dan jumlah peserta minimal 1.',
+    'kedaluwarsa' => 'Sesi form sudah kedaluwarsa. Silakan isi dan kirim ulang pendaftaran.',
+    'simpan'      => 'Pendaftaran gagal disimpan karena gangguan server. Silakan coba lagi.',
+];
+$kode_gagal = isset( $_GET['pendaftaran_gagal'] ) && is_string( $_GET['pendaftaran_gagal'] )
+    ? sanitize_key( wp_unslash( $_GET['pendaftaran_gagal'] ) )
+    : '';
+$gagal = $pesan_gagal[ $kode_gagal ] ?? '';
+
+// Isi ulang form dari draft yang disimpan saat kiriman gagal.
+$draft_token = isset( $_GET['draft'] ) && is_string( $_GET['draft'] )
+    ? preg_replace( '/[^A-Za-z0-9]/', '', wp_unslash( $_GET['draft'] ) )
+    : '';
+$draft = $draft_token ? get_transient( 'arena_training_draft_' . $draft_token ) : false;
+
+if ( is_array( $draft ) ) {
+    delete_transient( 'arena_training_draft_' . $draft_token );
+
+    foreach ( $detail_fields as $field => $value ) {
+        if ( isset( $draft[ $field ] ) && '' !== $draft[ $field ] ) {
+            $detail_fields[ $field ] = $draft[ $field ];
+        }
+    }
+
+    $judul_pelatihan     = $draft['training_title'] ?? $judul_pelatihan;
+    $jumlah_peserta_awal = $draft['participant_count'] ?? $jumlah_peserta_awal;
+}
 
 if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
     $id_pelatihan = absint( wp_unslash( $_GET['training_id'] ) );
     $pelatihan = $id_pelatihan > 0 ? get_post( $id_pelatihan ) : null;
 
-    if ( $pelatihan && 'pelatihan' === $pelatihan->post_type && 'publish' === $pelatihan->post_status ) {
+    if ( '' === $judul_pelatihan && $pelatihan && 'pelatihan' === $pelatihan->post_type && 'publish' === $pelatihan->post_status ) {
         $judul_pelatihan = get_the_title( $pelatihan );
     }
 }
@@ -46,9 +81,13 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
         <h2>Daftarkan kebutuhan pelatihan Anda</h2>
 
     <?php if ( $berhasil ) : ?>
-        <p role="status">Pendaftaran berhasil disimpan.</p>
+        <p class="registration-notice registration-notice--success" role="status">Pendaftaran berhasil disimpan. Tim kami akan menghubungi PIC melalui email atau nomor HP yang didaftarkan.</p>
         <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Kembali ke katalog</a>
     <?php else : ?>
+
+        <?php if ( $gagal ) : ?>
+            <p class="registration-notice registration-notice--error" role="alert"><?php echo esc_html( $gagal ); ?></p>
+        <?php endif; ?>
 
         <div class="registration-progress-bar" data-current="1" aria-hidden="true">
     <span></span>
@@ -69,13 +108,13 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
                 <legend>Informasi Pelatihan</legend>
 
                 <p>
-                    <label for="training-title">Judul Pelatihan</label><br>
+                    <label for="training-title">Judul Pelatihan <span class="required-mark" aria-hidden="true">*</span></label><br>
                     <input type="text" id="training-title" name="training_title"
                         value="<?php echo esc_attr( $judul_pelatihan ); ?>" placeholder="Masukkan judul pelatihan" required>
                 </p>
 
                 <p>
-                    <label for="participant-count">Jumlah Peserta</label><br>
+                    <label for="participant-count">Jumlah Peserta <span class="required-mark" aria-hidden="true">*</span></label><br>
                     <input type="number" id="participant-count" name="participant_count"
                         min="1" step="1" value="<?php echo esc_attr( $jumlah_peserta_awal ); ?>" placeholder="Contoh: 10 peserta" required>
                 </p>
@@ -95,24 +134,24 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
                 <legend>Kontak PIC</legend>
 
                 <p>
-                    <label for="contact-name">Nama PIC</label><br>
+                    <label for="contact-name">Nama PIC <span class="required-mark" aria-hidden="true">*</span></label><br>
                     <input type="text" id="contact-name" name="contact_name"
                         autocomplete="name" value="<?php echo esc_attr( $detail_fields['contact_name'] ); ?>" required>
                 </p>
 
                 <p>
-                    <label for="contact-email">Email PIC</label><br>
+                    <label for="contact-email">Email PIC <span class="required-mark" aria-hidden="true">*</span></label><br>
                     <input type="email" id="contact-email" name="contact_email"
                         autocomplete="email" value="<?php echo esc_attr( $detail_fields['contact_email'] ); ?>" required>
                 </p>
 
                 <p>
-                    <label for="contact-phone">No. HP</label><br>
+                    <label for="contact-phone">No. HP <span class="required-mark" aria-hidden="true">*</span></label><br>
                     <input type="tel" id="contact-phone" name="contact_phone"
-                        autocomplete="tel" value="<?php echo esc_attr( $detail_fields['contact_phone'] ); ?>">
+                        autocomplete="tel" value="<?php echo esc_attr( $detail_fields['contact_phone'] ); ?>" required>
                 </p>
                 <p class="registration-wide">
-                    <label for="registration-message">Pesan</label><br>
+                    <label for="registration-message">Pesan <span class="optional-mark">(opsional)</span></label><br>
                     <textarea id="registration-message" name="message" rows="3"><?php echo esc_textarea( $detail_fields['message'] ); ?></textarea>
                 </p>
                 <div class="registration-actions">
@@ -170,7 +209,7 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
                 const label = document.createElement('dt');
                 const value = document.createElement('dd');
 
-                label.textContent = input.labels[0].textContent.replace('*', '').trim();
+                label.textContent = input.labels[0].textContent.replace(/\*|\(opsional\)/g, '').trim();
                 value.textContent = input.value.trim();
                 review.append(label, value);
             });
