@@ -529,3 +529,33 @@ body.home .site-header {
 .training-recommendations h2 {
     margin: 0 0 16px;
 }
+
+
+.training-detail__registration form {
+    display: grid;
+    gap: 10px;
+}
+
+.training-detail__registration label {
+    font-weight: 600;
+}
+
+.training-detail__registration input[type="number"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    font: inherit;
+}
+
+.training-detail__registration button {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 24px;
+    background: #174582;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}

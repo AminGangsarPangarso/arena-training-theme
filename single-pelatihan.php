@@ -43,13 +43,18 @@
                 <?php if ( $halaman_pendaftaran && 'publish' === $halaman_pendaftaran->post_status ) : ?>
                     <aside class="training-detail__registration">
                         <h2>Pendaftaran Pelatihan</h2>
-                        <a href="<?php echo esc_url( add_query_arg(
-                            'training_id',
-                            get_the_ID(),
-                            get_permalink( $halaman_pendaftaran )
-                        ) ); ?>">
-                            Daftar Pelatihan
-                        </a>
+                       <form method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+    <input type="hidden" name="page_id"
+        value="<?php echo esc_attr( $halaman_pendaftaran->ID ); ?>">
+    <input type="hidden" name="training_id"
+        value="<?php echo esc_attr( get_the_ID() ); ?>">
+
+    <label for="detail-participant-count">Jumlah Peserta</label>
+    <input type="number" id="detail-participant-count"
+        name="jumlah_peserta" min="1" step="1" placeholder="Contoh: 10" required>
+
+    <button type="submit">Lanjutkan Pendaftaran</button>
+</form>
                     </aside>
                 <?php endif; ?>
             </div>

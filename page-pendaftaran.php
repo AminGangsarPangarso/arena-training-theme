@@ -6,6 +6,17 @@ Template Name: Pendaftaran Pelatihan
 get_header();
 
 $judul_pelatihan = '';
+$jumlah_peserta_awal = '';
+
+if ( isset( $_GET['jumlah_peserta'] ) && is_string( $_GET['jumlah_peserta'] ) ) {
+    $jumlah_peserta = filter_var( wp_unslash( $_GET['jumlah_peserta'] ), FILTER_VALIDATE_INT, [
+        'options' => [ 'min_range' => 1 ],
+    ] );
+
+    if ( false !== $jumlah_peserta ) {
+        $jumlah_peserta_awal = $jumlah_peserta;
+    }
+}
 $berhasil = isset( $_GET['pendaftaran_berhasil'] )
     && '1' === $_GET['pendaftaran_berhasil'];
 
@@ -57,7 +68,7 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
                 <p>
                     <label for="participant-count">Jumlah Peserta</label><br>
                     <input type="number" id="participant-count" name="participant_count"
-                        min="1" step="1" required>
+    min="1" step="1" value="<?php echo esc_attr( $jumlah_peserta_awal ); ?>" required>
                 </p>
 
                 <p>
