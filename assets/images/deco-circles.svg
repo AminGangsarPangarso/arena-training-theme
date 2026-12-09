@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none" stroke="currentColor" stroke-width="28" opacity="1">
+  <!-- Ornamen lingkaran. Atur warna via CSS: color: rgba(29,78,163,.08) -->
+  <circle cx="470" cy="420" r="330"/>
+  <circle cx="230" cy="540" r="250"/>
+  <circle cx="640" cy="180" r="150"/>
+</svg>
