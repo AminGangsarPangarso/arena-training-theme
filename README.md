@@ -2,36 +2,59 @@
 
 Tema WordPress responsif untuk tes Fullstack Website Developer PT Arena Wisata Mandiri. Tema ini mencakup katalog pelatihan, halaman detail, dan form pendaftaran tiga langkah berdasarkan mockup yang diberikan.
 
+## Tampilan
+
+### Desktop
+
+| Katalog | Detail | Pendaftaran |
+| --- | --- | --- |
+| ![Katalog desktop](docs/screenshots/katalog-desktop.png) | ![Detail desktop](docs/screenshots/detail-desktop.png) | ![Pendaftaran desktop](docs/screenshots/pendaftaran-desktop.png) |
+
+### Mobile
+
+| Katalog | Menu | Detail | Pendaftaran |
+| --- | --- | --- | --- |
+| ![Katalog mobile](docs/screenshots/katalog-mobile.png) | ![Menu mobile](docs/screenshots/menu-mobile.png) | ![Detail mobile](docs/screenshots/detail-mobile.png) | ![Pendaftaran mobile](docs/screenshots/pendaftaran-mobile.png) |
+
 ## Fitur Utama
 
 - **Katalog pelatihan** dengan pencarian kata kunci, filter (kategori, metode, jenis sertifikasi, lokasi), urutan, tombol reset, dan pagination terpisah untuk Sertifikasi dan Non Sertifikasi.
 - **Halaman detail** dengan ringkasan jadwal, tab Overview/Kurikulum/Persyaratan/Fasilitas/Training Method/Jadwal, panel pendaftaran cepat, dan rekomendasi pelatihan lain.
 - **Form pendaftaran tiga langkah** (Kebutuhan Pelatihan → Kontak PIC → Tinjau Data) dengan validasi di browser dan server, notifikasi sukses atau gagal, dan isian yang tidak hilang saat terjadi error.
+- **Validasi form dan notifikasi**: pesan error di bawah setiap kolom, validasi format email dan No. HP Indonesia di browser dan server, tombol kirim dengan status "Mengirim…", serta notifikasi sukses atau gagal.
+- **Animasi dan transisi**: kartu muncul saat di-scroll, efek hover pada kartu dan tombol, transisi antar langkah form, serta menghormati pengaturan *reduce motion* pengguna.
+- **Navigasi mobile**: menu hamburger dengan panel samping, filter katalog dalam grid dua kolom, dan tab detail yang bisa digeser di layar kecil.
 - **Pengelolaan konten dari WP Admin**: menu Pelatihan dengan kotak **Detail Pelatihan**, taxonomy Jenis Pelatihan, dan menu Pendaftaran untuk melihat kiriman pengunjung.
+- **Anti-spam dan notifikasi admin**: honeypot pada form pendaftaran dan email pemberitahuan ke admin setiap ada pendaftaran baru.
 
 ## Struktur Tema
 
 | File | Fungsi |
 | --- | --- |
-| `functions.php` | Registrasi post type dan taxonomy, meta box Detail Pelatihan, handler serta validasi form pendaftaran |
+| `functions.php` | Registrasi post type dan taxonomy, meta box Detail Pelatihan, pemanggilan aset, handler serta validasi form pendaftaran, dan email notifikasi admin |
 | `front-page.php` | Halaman katalog: pencarian, filter, dan pagination |
 | `single-pelatihan.php` | Halaman detail pelatihan dan panel pendaftaran cepat |
 | `page-pendaftaran.php` | Template **Pendaftaran Pelatihan** dengan form tiga langkah |
 | `training-card.php` | Komponen kartu pelatihan yang dipakai di katalog dan rekomendasi |
-| `header.php`, `footer.php` | Navigasi, kontak, dan footer |
-| `style.css` | Seluruh styling dan breakpoint responsif |
-| `assets/` | Logo, gambar, dan ikon SVG |
+| `header.php`, `footer.php` | Navigasi (termasuk menu hamburger), kontak, dan footer |
+| `style.css` | Seluruh styling, animasi, dan breakpoint responsif |
+| `assets/js/navigation.js` | Buka dan tutup menu hamburger di layar ≤ 930px |
+| `assets/js/animations.js` | Animasi kartu dan section saat di-scroll |
+| `assets/js/form-validation.js` | Validasi form, pesan error per kolom, dan status loading tombol kirim |
+| `assets/images/`, `assets/icons/` | Logo, gambar, dan ikon SVG |
+| `docs/screenshots/` | Screenshot tampilan untuk README |
 
 ## Teknologi
 
 - WordPress Classic Theme dengan template PHP
-- CSS untuk layout responsif dan Vanilla JavaScript untuk form bertahap
+- CSS murni untuk layout responsif dan animasi
+- Vanilla JavaScript (tanpa library) untuk menu mobile, animasi scroll, form bertahap, dan validasi
 - Database bawaan WordPress untuk konten pelatihan dan kiriman pendaftaran
 - LocalWP sebagai lingkungan pengembangan
 
 ## Instalasi
 
-1. Siapkan situs WordPress lokal. Pengembangan proyek ini menggunakan LocalWP.
+1. Siapkan situs WordPress lokal (WordPress 6.3 atau lebih baru, PHP 7.4 atau lebih baru). Pengembangan proyek ini menggunakan LocalWP.
 2. Buka folder `wp-content/themes` dari instalasi WordPress, lalu clone repository ini:
 
    ```bash
@@ -46,7 +69,9 @@ Tema WordPress responsif untuk tes Fullstack Website Developer PT Arena Wisata M
 
 ## Siapkan data demo
 
-Data yang dibuat dari dashboard tersimpan di database lokal. Untuk mereplikasi demo, buat konten berikut setelah tema aktif.
+**Cara cepat:** buka **Tools → Import → WordPress** (install importer jika diminta), lalu unggah `demo/pelatihan-demo.xml`. Data pelatihan, jenis pelatihan, dan isian Detail Pelatihan akan terisi otomatis. Halaman Pendaftaran tetap perlu dibuat sesuai langkah 3.
+
+Data yang dibuat dari dashboard tersimpan di database lokal. Untuk mereplikasi demo secara manual, buat konten berikut setelah tema aktif.
 
 ### 1. Buat jenis pelatihan
 
@@ -95,24 +120,29 @@ Buka **Pelatihan → Tambah Pelatihan**. Gunakan data berikut sebagai contoh.
 ## Cara menguji
 
 - **Pencarian dan filter.** Cari `ketinggian`, atau pilih **Non Sertifikasi** dengan kotak pencarian kosong. Klik **Reset** untuk menampilkan kedua kategori kembali.
-- **Pagination.** Pagination muncul ketika satu kategori memiliki lebih dari 12 pelatihan yang cocok. Halaman Sertifikasi dan Non Sertifikasi dapat berpindah secara terpisah. Untuk pengujian lokal dengan data sedikit, buat dua pelatihan dalam satu kategori, ubah sementara `posts_per_page` di `front-page.php` menjadi `1`, lalu kembalikan ke `12` setelah tes.
-- **Halaman detail.** Klik judul pada kartu katalog. Pastikan judul, gambar, dan deskripsi tampil. Jika ada pelatihan lain yang sudah terbit, kartu rekomendasi tampil di bawah detail.
-- **Pendaftaran pengunjung.** Buka katalog dari jendela Incognito, pilih pelatihan, isi jumlah peserta di panel detail, lalu klik **Lanjutkan Pendaftaran**. Pastikan judul dan jumlah peserta terisi. Gunakan data dummy untuk melanjutkan sampai **Tinjau Data**, lalu klik **Kirim Pendaftaran**.
-- **Validasi dan penyimpanan.** Coba melanjutkan dengan kolom wajib kosong atau email yang formatnya salah. Setelah mengirim data valid, pastikan pesan sukses tampil dan entri baru muncul di **WP Admin → Pendaftaran**. Jika server menolak kiriman, pengunjung kembali ke form dengan pesan error dan isian yang sudah diketik tetap terisi.
-- **Tampilan responsif.** Buka ketiga halaman pada layar desktop dan lebar HP. Cek bahwa kartu, panel detail, dan form tetap terbaca tanpa gulir horizontal.
+- **Pagination.** Pagination muncul ketika satu kategori memiliki lebih dari 12 pelatihan yang cocok. Data demo berisi 14 pelatihan Sertifikasi, sehingga pagination langsung terlihat. Halaman Sertifikasi dan Non Sertifikasi dapat berpindah secara terpisah.
+- **Halaman detail.** Klik judul pada kartu katalog. Pastikan judul, gambar, deskripsi, dan tab detail tampil. Jika ada pelatihan lain yang sudah terbit, kartu rekomendasi tampil di bawah detail.
+- **Pendaftaran pengunjung.** Buka katalog dari jendela Incognito, pilih pelatihan, isi panel pendaftaran di halaman detail termasuk jumlah peserta, lalu klik **Daftar Pelatihan Sekarang**. Pastikan judul dan jumlah peserta terbawa ke form lengkap. Lanjutkan sampai **Tinjau Data**, lalu klik **Kirim Pendaftaran**.
+- **Validasi dan penyimpanan.** Coba lanjut dengan kolom wajib kosong, email `budi@`, atau No. HP `12345`. Pesan error harus muncul di bawah kolom yang salah. Setelah mengirim data valid, tombol berubah menjadi "Mengirim…", pesan sukses tampil, dan entri baru muncul di **WP Admin → Pendaftaran**. Jika server menolak kiriman, pengunjung kembali ke form dengan pesan error dan isian yang sudah diketik tetap terisi.
+- **Notifikasi email.** Setelah pendaftaran terkirim, buka **Local → Tools → Mailpit** untuk melihat email pemberitahuan ke admin.
+- **Tampilan responsif.** Buka ketiga halaman pada layar desktop dan lebar HP (DevTools → Ctrl+Shift+M). Di HP, buka dan tutup menu hamburger, geser tab di halaman detail, dan pastikan tidak ada gulir horizontal.
 
 ## Validasi dan keamanan form
 
 - Form mengirim data melalui `POST`. Server memeriksa nonce WordPress sebelum memproses kiriman.
 - Kolom wajib: judul pelatihan, jumlah peserta, nama perusahaan, nama PIC, email, dan No. HP. Pesan bersifat opsional.
-- Server memeriksa kolom wajib, format email, dan jumlah peserta berupa bilangan bulat minimal `1`. Jika validasi gagal, isian disimpan sementara selama 10 menit (transient) agar form terisi kembali tanpa menaruh data pribadi di URL. Input dibersihkan sebelum disimpan, dan nilai dinamis di template di-escape sesuai konteks.
+- Server memeriksa kolom wajib, format email, format No. HP Indonesia (`08…`, `62…`, atau `+628…`), dan jumlah peserta berupa bilangan bulat minimal `1`. Validasi yang sama dijalankan di browser untuk respons yang lebih cepat.
+- Jika validasi gagal, isian disimpan sementara selama 10 menit (transient) agar form terisi kembali tanpa menaruh data pribadi di URL. Input dibersihkan sebelum disimpan, dan nilai dinamis di template di-escape sesuai konteks.
 - Kiriman disimpan sebagai entri privat dan dapat diperiksa lewat **WP Admin → Pendaftaran** oleh akun yang memiliki izin.
-- Form menerima kiriman dari pengunjung tanpa login. Proteksi anti-spam dan rate limiting belum diterapkan pada versi tes ini.
+- Form menerima kiriman dari pengunjung tanpa login.
+- Form dilengkapi honeypot anti-spam. Kiriman yang mengisi kolom tersembunyi dianggap bot dan tidak disimpan. Rate limiting belum diterapkan.
+- Setiap pendaftaran baru dikirim sebagai email ke alamat admin situs (di LocalWP bisa dicek lewat Mailpit).
 
 ## Asumsi desain
 
 - Mockup pendaftaran memperlihatkan langkah pertama. Langkah kedua digunakan untuk **Kontak PIC** dan langkah ketiga untuk **Tinjau Data** sebelum mengirim.
-- Panel pendaftaran pada halaman detail meneruskan judul pelatihan dan jumlah peserta ke form lengkap.
+- Panel pendaftaran pada halaman detail meneruskan data yang sudah diisi, termasuk judul pelatihan dan jumlah peserta, ke form lengkap.
+- Di layar ≤ 930px, navigasi berubah menjadi menu hamburger memakai ikon `menu.svg` dan `x.svg` yang tersedia di aset.
 - Aset yang digunakan disimpan di `assets/`. Catatan sumber dan rincian aset tersedia di `assets/README-assets.md`.
 
 ## Penggunaan AI
@@ -122,7 +152,7 @@ Saya menggunakan AI sebagai asisten, sedangkan integrasi, keputusan teknis, debu
 | Alat | Bagian yang dibantu |
 | --- | --- |
 | **ChatGPT** | Menyusun tahapan pengerjaan, menjelaskan struktur tema klasik WordPress, membuat draf awal PHP, CSS, dan JavaScript untuk katalog, halaman detail, dan form pendaftaran, serta membantu mendiagnosis error instalasi LocalWP dan peringatan `Undefined variable $filter_jenis`. |
-| **Claude** | Mereview repository terhadap brief tes, menemukan ketidaksesuaian antara README dan kode, membuat draf perbaikan (meta box Detail Pelatihan, alur error form, aturan kolom wajib), serta mengisi data dummy pelatihan di situs lokal untuk pengujian. |
+| **Claude** | Mereview repository terhadap brief tes, menemukan ketidaksesuaian antara README dan kode, membuat draf perbaikan dan fitur tambahan (meta box Detail Pelatihan, alur error form, validasi per kolom, animasi, menu hamburger, honeypot, email notifikasi), mengisi data dummy pelatihan, dan mengambil screenshot tampilan dari situs lokal. |
 
 Semua kode dari AI saya baca, sesuaikan, lalu uji langsung di WordPress lokal sebelum di-commit.
 
@@ -136,12 +166,13 @@ Semua kode dari AI saya baca, sesuaikan, lalu uji langsung di WordPress lokal se
 
 ### Keamanan & Validasi
 - Memastikan setiap kiriman form diverifikasi dengan nonce WordPress, input dibersihkan dengan fungsi `sanitize_*`, dan output di template di-escape sesuai konteks.
-- Menerapkan validasi dua lapis: di browser untuk respons cepat, dan di server sebagai penentu akhir. Server memeriksa kolom wajib, format email, dan jumlah peserta minimal 1.
+- Menerapkan validasi dua lapis: di browser untuk respons cepat, dan di server sebagai penentu akhir. Server memeriksa kolom wajib, format email, format No. HP, dan jumlah peserta minimal 1.
 - Saat validasi gagal, pengunjung dikembalikan ke form dengan pesan error dan isian tetap terisi. Data sementara disimpan di transient, tidak di URL.
 
 ### Frontend
 - Mengimplementasikan tiga halaman dari mockup: katalog dengan pencarian, filter, dan pagination terpisah per kategori, halaman detail pelatihan, dan form pendaftaran tiga langkah.
-- Membuat layout responsif dengan CSS murni (breakpoint 930px, 680px, dan 440px) dan JavaScript vanilla tanpa library tambahan.
+- Membuat layout responsif dengan CSS murni (breakpoint 930px, 680px, dan 440px), termasuk menu hamburger untuk layar kecil, dan JavaScript vanilla tanpa library tambahan.
+- Menambahkan animasi dan transisi yang tetap menghormati pengaturan *reduce motion* pengguna.
 - Menyiapkan dan mendokumentasikan aset desain di `assets/`.
 
 ### Environment & Workflow
@@ -151,4 +182,4 @@ Semua kode dari AI saya baca, sesuaikan, lalu uji langsung di WordPress lokal se
 ### Pengujian (QA)
 - Menguji alur pendaftaran sebagai pengunjung tanpa login dari jendela Incognito sampai data masuk ke menu **Pendaftaran** di WP Admin.
 - Menguji pencarian, filter, reset, dan pagination dengan data demo.
-- Memeriksa tampilan katalog, detail, dan form di lebar desktop dan HP.
+- Memeriksa tampilan katalog, detail, dan form di lebar desktop dan HP, termasuk menu hamburger.
