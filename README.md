@@ -8,6 +8,29 @@ Tema WordPress responsif untuk tes Fullstack Website Developer PT Arena Wisata M
 
 Demo berjalan langsung di browser memakai WordPress Playground. Tema, 22 data pelatihan, dan halaman Pendaftaran disiapkan otomatis (memuat sekitar 20–30 detik). Catatan: email notifikasi tidak terkirim di Playground, dan data kembali ke awal setiap kali link dibuka ulang.
 
+## Menguji data pendaftaran
+
+### Opsi 1 — Live Demo (tanpa instalasi)
+1. Buka [Live Demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/AminGangsarPangarso/arena-training-theme/main/blueprint.json).
+2. Pilih pelatihan, isi panel pendaftaran, lalu selesaikan form sampai **Kirim Pendaftaran**.
+3. Di tab Playground yang sama, buka **WP Admin → Pendaftaran** untuk melihat entri baru.
+
+Data hanya bertahan selama tab terbuka, dan email notifikasi tidak terkirim.
+
+### Opsi 2 — Clone ke WordPress lokal (pengujian lengkap)
+1. Ikuti langkah **Instalasi**, lalu import `demo/pelatihan-demo.xml` lewat **Tools → Import → WordPress**.
+2. Buat halaman **Pendaftaran** dengan template **Pendaftaran Pelatihan**.
+3. Kirim pendaftaran dari jendela Incognito (sebagai pengunjung tanpa login).
+4. Periksa data yang masuk dengan salah satu cara berikut:
+   - **WP Admin → Pendaftaran**, lalu buka entri untuk melihat ringkasan data.
+   - **Email notifikasi**: di LocalWP buka **Tools → Mailpit**, akan ada email "Pendaftaran baru: …".
+   - **WP-CLI** (LocalWP → **Site shell**):
+     ```bash
+     wp post list --post_type=pendaftaran --post_status=private --fields=ID,post_title,post_date
+     wp post get <ID> --field=post_content
+     ```
+   - **Database**: tabel `wp_posts` dengan `post_type = 'pendaftaran'` (LocalWP → tab **Database** → Adminer).
+
 ## Tampilan
 
 ### Desktop
