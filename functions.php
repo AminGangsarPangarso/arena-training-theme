@@ -151,6 +151,12 @@ function arena_training_save_registration() {
         arena_training_registration_fail( $url, 'kedaluwarsa' );
     }
 
+    // Honeypot terisi berarti kemungkinan besar bot. Tampilkan sukses tanpa menyimpan data.
+    if ( ! empty( $_POST['website'] ) ) {
+        wp_safe_redirect( add_query_arg( 'pendaftaran_berhasil', '1', $url ), 303 );
+        exit;
+    }
+
     $fields = [
         'training_title'    => '',
         'participant_count' => '',
@@ -204,8 +210,23 @@ function arena_training_save_registration() {
         arena_training_registration_fail( $url, 'simpan', $fields );
     }
 
+    arena_training_notify_admin( $pendaftaran_id, $fields, $ringkasan );
+
     wp_safe_redirect( add_query_arg( 'pendaftaran_berhasil', '1', $url ), 303 );
     exit;
+}
+
+/**
+ * Kirim email pemberitahuan pendaftaran baru ke email admin situs.
+ * Kegagalan pengiriman email tidak membatalkan pendaftaran karena data sudah tersimpan.
+ */
+function arena_training_notify_admin( $pendaftaran_id, $fields, $ringkasan ) {
+    $subjek = sprintf( '[%s] Pendaftaran baru: %s', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $fields['training_title'] );
+    $isi    = "Ada pendaftaran pelatihan baru.\n\n" . $ringkasan
+        . "\n\nLihat di WP Admin: " . admin_url( 'post.php?post=' . absint( $pendaftaran_id ) . '&action=edit' );
+    $header = [ 'Reply-To: ' . $fields['contact_name'] . ' <' . $fields['contact_email'] . '>' ];
+
+    wp_mail( get_option( 'admin_email' ), $subjek, $isi, $header );
 }
 
 add_action( 'admin_post_arena_training_register', 'arena_training_save_registration' );

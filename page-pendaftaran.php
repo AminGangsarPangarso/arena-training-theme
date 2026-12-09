@@ -104,6 +104,12 @@ if ( isset( $_GET['training_id'] ) && is_string( $_GET['training_id'] ) ) {
             <input type="hidden" name="action" value="arena_training_register">
             <?php wp_nonce_field( 'arena_training_register', 'registration_nonce', false ); ?>
 
+            <?php // Honeypot anti-spam: tersembunyi dari pengunjung, biasanya diisi otomatis oleh bot. ?>
+            <div class="registration-hp" aria-hidden="true">
+                <label for="registration-website">Website</label>
+                <input type="text" id="registration-website" name="website" value="" tabindex="-1" autocomplete="off">
+            </div>
+
             <fieldset data-step data-stage="Kebutuhan Pelatihan">
                 <legend>Informasi Pelatihan</legend>
 
