@@ -36,6 +36,13 @@ function arena_training_setup() {
 
 function arena_training_enqueue_styles() {
     wp_enqueue_style( 'arena-training', get_stylesheet_uri(), [], filemtime( get_stylesheet_directory() . '/style.css' ) );
+    wp_enqueue_script(
+        'arena-training-animations',
+        get_theme_file_uri( 'assets/js/animations.js' ),
+        [],
+        filemtime( get_theme_file_path( 'assets/js/animations.js' ) ),
+        [ 'in_footer' => true, 'strategy' => 'defer' ]
+    );
 }
 
 function arena_training_icon_markup( $name ) {

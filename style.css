@@ -385,3 +385,57 @@ button, input, select, textarea { font: inherit; }
     .site-header__actions .training-button { font-size: .8rem; }
     .site-footer__social { gap: .55rem; }
 }
+
+/* ==========================================================
+   Animasi & transisi
+   ========================================================== */
+html { scroll-behavior: smooth; }
+
+/* Tombol */
+.training-button { transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.training-button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px #1d4ea340; }
+.training-button:active { transform: translateY(0); box-shadow: none; }
+:is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #1d4ea366; outline-offset: 2px; }
+
+/* Kartu pelatihan */
+.training-card { transition: transform .25s ease, box-shadow .25s ease; }
+.training-card:is(:hover, :focus-within) { transform: translateY(-4px); box-shadow: 0 14px 34px #0000001f; }
+.training-card__media { overflow: hidden; border-radius: 12px; }
+.training-card__media img { transition: transform .4s ease; }
+.training-card:hover .training-card__media img { transform: scale(1.06); }
+
+/* Hero katalog muncul saat halaman dibuka */
+.catalog-hero__inner > * { animation: fade-up .7s ease both; }
+.catalog-hero__inner > :nth-child(2) { animation-delay: .15s; }
+
+/* Submenu header dan accordion modul */
+.site-header__training[open] .site-header__submenu { animation: fade-down .2s ease; }
+.site-header__training summary .training-icon,
+.training-detail__module summary .training-icon { transition: transform .25s ease; }
+.site-header__training[open] summary .training-icon { transform: rotate(180deg); }
+.training-detail__module[open] .training-detail__list { animation: fade-down .25s ease; }
+
+/* Tab detail dan pagination */
+.training-detail__tabs a, .catalog-pagination .page-numbers { transition: color .2s ease, background-color .2s ease, border-color .2s ease; }
+
+/* Form pendaftaran: transisi antar langkah dan progress bar */
+#registration-form fieldset:not([hidden]) { animation: step-in .35s ease; }
+.registration-progress-bar span { transition: background-color .4s ease; }
+:is(.training-detail__registration, #registration-form) :is(input, textarea) { transition: border-color .2s ease, box-shadow .2s ease; }
+:is(.training-detail__registration, #registration-form) :is(input, textarea):focus { border-color: var(--blue); box-shadow: 0 0 0 3px #1d4ea326; }
+.registration-notice { animation: fade-down .35s ease; }
+
+/* Scroll reveal (diaktifkan oleh assets/js/animations.js) */
+.js-reveal .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease var(--reveal-delay, 0ms), transform .6s ease var(--reveal-delay, 0ms), box-shadow .25s ease; }
+.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
+.js-reveal .training-card.reveal.is-visible:is(:hover, :focus-within) { transform: translateY(-4px); }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes fade-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes step-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* Hormati pengguna yang mematikan animasi di sistem operasinya */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
