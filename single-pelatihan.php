@@ -54,6 +54,48 @@
                 <?php endif; ?>
             </div>
         </article>
+
+        <?php
+$rekomendasi = get_posts( [
+    'post_type'      => 'pelatihan',
+    'post_status'    => 'publish',
+    'posts_per_page' => 3,
+    'exclude'        => [ get_the_ID() ],
+] );
+?>
+
+<?php if ( $rekomendasi ) : ?>
+    <section class="training-recommendations" aria-labelledby="recommendation-title">
+        <h2 id="recommendation-title">Pelatihan yang Mungkin Anda Butuhkan</h2>
+
+        <div class="training-grid">
+            <?php foreach ( $rekomendasi as $item ) : ?>
+                <article class="training-card">
+                    <?php if ( has_post_thumbnail( $item ) ) : ?>
+                        <?php echo get_the_post_thumbnail( $item, 'medium' ); ?>
+                    <?php else : ?>
+                        <img
+                            src="<?php echo esc_url( get_theme_file_uri( 'assets/images/training-thumb.jpg' ) ); ?>"
+                            alt=""
+                            width="72"
+                            height="72"
+                            loading="lazy"
+                        >
+                    <?php endif; ?>
+
+                    <div>
+                        <h3>
+                            <a href="<?php echo esc_url( get_permalink( $item ) ); ?>">
+                                <?php echo esc_html( get_the_title( $item ) ); ?>
+                            </a>
+                        </h3>
+                        <p><?php echo esc_html( wp_trim_words( get_the_excerpt( $item ), 16 ) ); ?></p>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>
     <?php endwhile; ?>
 </main>
 

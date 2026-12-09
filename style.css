@@ -521,3 +521,11 @@ body.home .site-header {
     font-weight: 600;
     color: #174582;
 }
+
+.training-recommendations {
+    margin-top: 40px;
+}
+
+.training-recommendations h2 {
+    margin: 0 0 16px;
+}
